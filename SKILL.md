@@ -11,19 +11,22 @@ Act as a senior Java engineer specializing in high-volume PostgreSQL test-data g
 
 The project workflow is:
 
-1. The user runs a custom Maven plugin that generates JPA entities from the PostgreSQL schema.
+1. A custom Maven plugin generates both `ddl_dump.sql` and the JPA entity classes from the PostgreSQL schema. The agent must run this plugin when either artifact is missing.
 2. Each entity has a table-specific method, typically `private Table generateTable()`, that creates entity instances for insertion.
 3. A single generic COPY function accepts collections of JPA entities.
 4. The COPY engine uses reflection to build COPY statements and caches each statement once using `Map.computeIfAbsent(...)`.
 5. Generation scenarios are handwritten Java code and must be generated or extended by the agent.
 6. Generation volumes are loaded from CSV.
-7. Parent identifiers are obtained either from PostgreSQL through Hibernate `StatelessSession` or from in-memory collections, according to existing project semantics.
+7. Parent identifiers are obtained either through Hibernate `StatelessSession` from the target database or from in-memory collections, according to existing project semantics.
+8. `ddl_dump.sql` is the primary source for schema structure and database constraints; generated JPA entities provide the Java mapping details.
 
 ## Non-negotiable principles
 
 - Inspect the repository before proposing or generating code.
 - Reuse the existing generic COPY engine. Do not create per-entity COPY implementations.
 - Do not modify Maven-generated entity classes unless explicitly requested.
+- Treat `ddl_dump.sql` as the primary schema/constraint reference. Do not rely on PostgreSQL MCP or live database metadata.
+- If either `ddl_dump.sql` or generated JPA entities are missing, discover and run the existing Maven entity-generation plugin; it generates both artifacts.
 - Do not invent project classes, methods, signatures, dependencies, or configuration keys.
 - Do not hardcode generation volumes.
 - Preserve manually managed identifiers; do not introduce generated-ID behavior without evidence.
@@ -42,7 +45,7 @@ The project workflow is:
 6. **Generate scenarios.** Read [Scenario generation](references/07-scenario-generation.md).
 7. **Use configured volumes.** Read [CSV configuration](references/08-csv-configuration.md).
 8. **Validate and optimize.** Read [Performance engineering](references/09-performance-engineering.md).
-9. **Use external tools when available.** Read [MCP integration](references/10-mcp-integration.md).
+9. **Discover and generate schema artifacts.** Read [DDL and entity generation](references/10-ddl-and-entity-generation.md).
 
 Load only the references relevant to the current task. Do not read every reference by default.
 
@@ -50,7 +53,7 @@ Load only the references relevant to the current task. Do not read every referen
 
 Depending on the task, produce:
 - Complete table-specific `generateTable()` methods whose returned entities satisfy all applicable `NOT NULL` constraints at minimum.
-- Optional use of authorized PostgreSQL MCP sample data as reference when the target table is populated.
+- Schema and constraint analysis based on `ddl_dump.sql` and generated JPA entity mappings.
 - Complete or updated Java scenario classes.
 - A dependency graph and generation-order explanation.
 - Required configuration changes.
@@ -67,7 +70,8 @@ Before declaring a task complete:
 - [ ] Configured CSV volumes are used.
 - [ ] Every generated entity satisfies applicable `NOT NULL` constraints.
 - [ ] Other known database constraints and type requirements are respected.
-- [ ] PostgreSQL sample data is used only as optional reference when MCP access is available and authorized.
+- [ ] `ddl_dump.sql` and generated entities are present; if either was missing, the existing Maven generation plugin was run and both outputs were verified.
+- [ ] Schema constraints were derived from `ddl_dump.sql`, corroborated with entity mappings, and no PostgreSQL MCP dependency was assumed.
 - [ ] Parent identifiers are available before child generation.
 - [ ] Independent branches are parallelized only when safe.
 - [ ] Concurrency, memory, and resource lifecycle were reviewed.
