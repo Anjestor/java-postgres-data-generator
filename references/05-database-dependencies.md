@@ -7,13 +7,18 @@ Build a logical dependency graph to determine safe generation order.
 ## Sources
 
 Use available evidence in this order:
-1. PostgreSQL metadata, if authorized and available.
-2. DDL files.
-3. Generated entity annotations.
-4. Existing project documentation.
-5. Existing scenarios.
+1. `ddl_dump.sql` (primary authority for physical schema constraints and FK edges).
+2. Generated JPA entity mappings (Java field/type corroboration).
+3. Existing project documentation.
+4. Existing scenarios.
+
+Do not depend on PostgreSQL MCP or live database metadata. If `ddl_dump.sql` or generated entities are missing, bootstrap them using `10-ddl-and-entity-generation.md`.
 
 Do not infer relationships from field names alone.
+
+## Scalar foreign-key representation
+
+JPA entities represent foreign keys as simple scalar fields whose Java type matches the referenced key type (for example, `UUID fk`). Do not infer JPA associations or introduce entity-valued relationship fields. Build the dependency graph from DDL FK constraints and documented logical relationships; scenario code handles identifier distribution.
 
 ## Graph model
 

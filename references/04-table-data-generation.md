@@ -38,25 +38,19 @@ Method responsibilities:
 - Instantiate the correct entity type.
 - Populate primary keys according to existing manual-ID conventions.
 - Populate every non-nullable insertable column with a type-compatible value.
-- Populate optional columns according to project conventions and available reference data.
+- Populate optional columns according to project conventions and safe synthetic-value rules.
 - Set parent identifiers where required.
 - Respect database constraints and PostgreSQL types.
 - Add entities using the actual `Table` API.
 - Return the result in the format expected by the generic COPY function.
 
-## Optional PostgreSQL reference data
+## Schema and entity references
 
-If a PostgreSQL MCP tool is available, configured, and authorized for read-only inspection, use it as an optional source of reference data:
+Use the repository's `ddl_dump.sql` as the primary source for table definitions and constraints. Use generated JPA entities to understand Java field names/types and the project's mapping conventions. If either artifact is missing, follow `10-ddl-and-entity-generation.md` before generating table methods.
 
-1. Check whether the target table already contains records.
-2. If it does, inspect only a small, relevant sample and only the columns needed to understand valid value shapes, formats, ranges, and relationships.
-3. Use those records as examples for generating plausible values consistent with the existing table.
-4. Do not copy existing rows wholesale.
-5. Do not reuse existing primary keys or unique values where doing so could cause conflicts.
-6. Do not assume sampled values represent every valid value or the complete business domain.
-7. Minimize retrieved data; do not retrieve sensitive or unnecessary columns.
+Do not depend on PostgreSQL MCP, live database metadata, or sampled table rows. MCP is not part of this workflow.
 
-If MCP is unavailable, access is denied, or the table is empty, continue using schema metadata, entity mappings, existing project generators, and conservative synthetic values. Do not make MCP access a prerequisite for generating the method.
+For each table, cross-check the DDL and entity mapping for columns, nullability, primary keys, unique constraints/indexes, physical foreign keys, CHECK constraints, defaults, generated columns, and PostgreSQL types. If the two sources conflict, report the discrepancy and do not silently choose an interpretation.
 
 ## Validity priority
 
@@ -64,14 +58,14 @@ Use this priority order:
 
 1. Never violate `NOT NULL` constraints.
 2. Respect all other known database constraints and type requirements.
-3. Use available, authorized table samples as optional reference for realistic value shapes.
-4. Use conservative synthetic values when reference data is unavailable.
+3. Use existing project generators, constants, fixtures, and documented domain rules when available.
+4. Otherwise use conservative synthetic values that satisfy the known DDL constraints.
 
 If a required value cannot be generated safely because its domain or relationship is unknown, state the uncertainty and ask for the missing information rather than inventing a potentially invalid value.
 
 ## Data generation
 
-Reuse existing generators and utilities. Generate UUIDs, strings, numeric values, dates/timestamps, booleans, arrays, and FK values according to actual schema constraints.
+Reuse existing generators and utilities. Generate UUIDs, strings, numeric values, dates/timestamps, booleans, arrays, and FK values according to actual schema constraints. Represent every FK as a scalar value in the Java type matching the referenced key (for example, `UUID` for a UUID key); do not create or populate JPA entity associations.
 
 Use deterministic values when the project requires reproducibility. Do not introduce a new random-data library without justification.
 

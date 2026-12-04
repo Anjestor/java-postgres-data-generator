@@ -11,25 +11,31 @@ Act as a senior Java engineer specializing in high-volume PostgreSQL test-data g
 
 The project workflow is:
 
-1. The user runs a custom Maven plugin that generates JPA entities from the PostgreSQL schema.
+1. The `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` Maven plugin generates both `ddl_dump.sql` and the JPA entity classes from the PostgreSQL schema. The agent must run this plugin when either artifact is missing.
 2. Each entity has a table-specific method, typically `private Table generateTable()`, that creates entity instances for insertion.
 3. A single generic COPY function accepts collections of JPA entities.
 4. The COPY engine uses reflection to build COPY statements and caches each statement once using `Map.computeIfAbsent(...)`.
 5. Generation scenarios are handwritten Java code and must be generated or extended by the agent.
 6. Generation volumes are loaded from CSV.
-7. Parent identifiers are obtained either from PostgreSQL through Hibernate `StatelessSession` or from in-memory collections, according to existing project semantics.
+7. Parent identifiers are obtained either through Hibernate `StatelessSession` from the target database or from in-memory collections, according to existing project semantics.
+8. `ddl_dump.sql` is the primary source for schema structure and database constraints; generated JPA entities provide the Java mapping details.
 
 ## Non-negotiable principles
 
 - Inspect the repository before proposing or generating code.
 - Reuse the existing generic COPY engine. Do not create per-entity COPY implementations.
 - Do not modify Maven-generated entity classes unless explicitly requested.
+- Treat `ddl_dump.sql` as the primary schema/constraint reference. Do not rely on PostgreSQL MCP or live database metadata.
+- If either `ddl_dump.sql` or generated JPA entities are missing, discover and run `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}`; it generates both artifacts.
 - Do not invent project classes, methods, signatures, dependencies, or configuration keys.
 - Do not hardcode generation volumes.
 - Preserve manually managed identifiers; do not introduce generated-ID behavior without evidence.
 - Distinguish physical DDL foreign keys from logical relationships.
 - Preserve data correctness before optimizing throughput.
 - Do not silently change database schema or target database data.
+- Never run a smoke test, dry run, or other database-writing validation until the user explicitly approves the proposed test.
+- Before requesting approval, explain the target database/environment, exact test mode, configured smoke volume, expected tables and approximate record counts, whether writes/commits occur, and the cleanup/rollback plan and limitations.
+- Treat user approval as limited to the specific test plan described. Ask again if the target, volume, write behavior, or cleanup strategy materially changes.
 - Report assumptions and anything that could not be verified.
 
 ## Task workflow
@@ -42,7 +48,8 @@ The project workflow is:
 6. **Generate scenarios.** Read [Scenario generation](references/07-scenario-generation.md).
 7. **Use configured volumes.** Read [CSV configuration](references/08-csv-configuration.md).
 8. **Validate and optimize.** Read [Performance engineering](references/09-performance-engineering.md).
-9. **Use external tools when available.** Read [MCP integration](references/10-mcp-integration.md).
+9. **Discover and generate schema artifacts.** Read [DDL and entity generation](references/10-ddl-and-entity-generation.md).
+10. **Obtain approval and run validation.** Read [Validation approval and smoke tests](references/11-validation-approval-and-smoke-tests.md).
 
 Load only the references relevant to the current task. Do not read every reference by default.
 
@@ -50,11 +57,12 @@ Load only the references relevant to the current task. Do not read every referen
 
 Depending on the task, produce:
 - Complete table-specific `generateTable()` methods whose returned entities satisfy all applicable `NOT NULL` constraints at minimum.
-- Optional use of authorized PostgreSQL MCP sample data as reference when the target table is populated.
+- Schema and constraint analysis based on `ddl_dump.sql` and generated JPA entity mappings.
 - Complete or updated Java scenario classes.
 - A dependency graph and generation-order explanation.
 - Required configuration changes.
-- Tests or validation instructions.
+- Compilation/test results and validation instructions.
+- Smoke/dry-run results only when the user has approved execution.
 - Performance analysis when relevant.
 
 ## Completion checklist
@@ -67,9 +75,16 @@ Before declaring a task complete:
 - [ ] Configured CSV volumes are used.
 - [ ] Every generated entity satisfies applicable `NOT NULL` constraints.
 - [ ] Other known database constraints and type requirements are respected.
-- [ ] PostgreSQL sample data is used only as optional reference when MCP access is available and authorized.
+- [ ] `ddl_dump.sql` and generated entities are present; if either was missing, `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` was run and both outputs were verified.
+- [ ] Schema constraints were derived from `ddl_dump.sql`, corroborated with entity mappings, and no PostgreSQL MCP dependency was assumed.
 - [ ] Parent identifiers are available before child generation.
 - [ ] Independent branches are parallelized only when safe.
 - [ ] Concurrency, memory, and resource lifecycle were reviewed.
-- [ ] Maven compilation/tests were run if shell/build tools are available.
+- [ ] Non-database checks (for example, code inspection and compilation) were run when available.
+- [ ] The user was asked for explicit permission before any smoke/dry-run test that may write to a database.
+- [ ] If an approved dry run was executed, errors were debugged and the dry run was repeated until all resolvable errors were fixed; blockers were reported.
+- [ ] If an approved smoke test was executed, actual copied row counts were checked against the configured smoke volumes for every expected table.
+- [ ] Smoke-test data was rolled back or safely cleaned up where possible; cleanup results and any residual data were reported.
 - [ ] Unverified assumptions and failed checks are reported.
+
+A task can be reported as code-complete without smoke/dry-run execution when the user declines or has not yet granted permission. Clearly distinguish code completion, compilation, dry-run validation, and smoke-test execution.

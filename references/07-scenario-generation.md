@@ -23,6 +23,8 @@ Generate complete Java scenario classes from the logical database model. Scenari
 6. Identify independent branches.
 7. Generate the scenario using actual project APIs.
 8. Validate every table and dependency.
+9. Complete non-database validation and prepare a concrete smoke/dry-run plan.
+10. Obtain explicit user approval before executing any smoke or dry-run test that can write to a database. Follow `11-validation-approval-and-smoke-tests.md`.
 
 ## Conceptual example
 
@@ -59,5 +61,7 @@ Do not emit arbitrary ordering for cyclic dependencies. Follow the cycle analysi
 ## Validation
 
 Check table coverage, dependency order, configured volumes, identifier availability, concurrency safety, failure propagation, and resource cleanup.
+
+Before execution, present the proposed test plan and obtain explicit permission. A dry run that reaches the database or performs COPY is potentially data-writing and must not be treated as harmless. Do not execute it merely because code compilation succeeded.
 
 Use `templates/scenario.md` as a conceptual example only. Actual Java code must compile against project APIs.
