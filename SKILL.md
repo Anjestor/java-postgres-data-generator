@@ -33,6 +33,9 @@ The project workflow is:
 - Distinguish physical DDL foreign keys from logical relationships.
 - Preserve data correctness before optimizing throughput.
 - Do not silently change database schema or target database data.
+- Never run a smoke test, dry run, or other database-writing validation until the user explicitly approves the proposed test.
+- Before requesting approval, explain the target database/environment, exact test mode, configured smoke volume, expected tables and approximate record counts, whether writes/commits occur, and the cleanup/rollback plan and limitations.
+- Treat user approval as limited to the specific test plan described. Ask again if the target, volume, write behavior, or cleanup strategy materially changes.
 - Report assumptions and anything that could not be verified.
 
 ## Task workflow
@@ -46,6 +49,7 @@ The project workflow is:
 7. **Use configured volumes.** Read [CSV configuration](references/08-csv-configuration.md).
 8. **Validate and optimize.** Read [Performance engineering](references/09-performance-engineering.md).
 9. **Discover and generate schema artifacts.** Read [DDL and entity generation](references/10-ddl-and-entity-generation.md).
+10. **Obtain approval and run validation.** Read [Validation approval and smoke tests](references/11-validation-approval-and-smoke-tests.md).
 
 Load only the references relevant to the current task. Do not read every reference by default.
 
@@ -57,7 +61,8 @@ Depending on the task, produce:
 - Complete or updated Java scenario classes.
 - A dependency graph and generation-order explanation.
 - Required configuration changes.
-- Tests or validation instructions.
+- Compilation/test results and validation instructions.
+- Smoke/dry-run results only when the user has approved execution.
 - Performance analysis when relevant.
 
 ## Completion checklist
@@ -75,5 +80,11 @@ Before declaring a task complete:
 - [ ] Parent identifiers are available before child generation.
 - [ ] Independent branches are parallelized only when safe.
 - [ ] Concurrency, memory, and resource lifecycle were reviewed.
-- [ ] Maven compilation/tests were run if shell/build tools are available.
+- [ ] Non-database checks (for example, code inspection and compilation) were run when available.
+- [ ] The user was asked for explicit permission before any smoke/dry-run test that may write to a database.
+- [ ] If an approved dry run was executed, errors were debugged and the dry run was repeated until all resolvable errors were fixed; blockers were reported.
+- [ ] If an approved smoke test was executed, actual copied row counts were checked against the configured smoke volumes for every expected table.
+- [ ] Smoke-test data was rolled back or safely cleaned up where possible; cleanup results and any residual data were reported.
 - [ ] Unverified assumptions and failed checks are reported.
+
+A task can be reported as code-complete without smoke/dry-run execution when the user declines or has not yet granted permission. Clearly distinguish code completion, compilation, dry-run validation, and smoke-test execution.
