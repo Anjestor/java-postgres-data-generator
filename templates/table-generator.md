@@ -9,9 +9,10 @@ private Table generateTable() {
     // Generate entity instances.
     // MUST populate every applicable NOT NULL field with a type-compatible value.
     // Respect other known constraints (PK, UNIQUE, FK, CHECK, length/precision).
-    // Optionally use a small authorized PostgreSQL sample as reference if the table is populated.
+    // Use ddl_dump.sql and generated JPA mappings as schema references.
+    // Do not rely on PostgreSQL MCP, live database metadata, or sampled table rows.
     // Never blindly copy rows or reuse conflicting identifiers.
-    // Populate required parent identifiers.
+    // Populate scalar FK values using the established identifier-distribution strategy.
     // Add entities using the actual Table API.
     // Return the result expected by the generic COPY function.
 }
