@@ -9,7 +9,7 @@ Build an accurate understanding of the existing Maven project before changing it
 - Maven modules, `pom.xml` files, profiles, and dependency versions.
 - Configured JDK and compiler target.
 - Source and generated-source directories.
-- Custom entity-generation Maven plugin, its configured Maven goal/profile/properties, and its outputs (`ddl_dump.sql` plus generated JPA entities).
+- `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}`, its configured Maven goal/profile/properties, and its outputs (`ddl_dump.sql` plus generated JPA entities).
 - `ddl_dump.sql` location and whether it is present/current.
 - Whether generated entity classes are present and where they are written.
 - Generic Binary COPY implementation.
@@ -23,11 +23,11 @@ Build an accurate understanding of the existing Maven project before changing it
 
 ## Schema artifact bootstrap
 
-The custom Maven plugin generates both `ddl_dump.sql` and JPA entity classes. Before analyzing tables:
+`{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` generates both `ddl_dump.sql` and JPA entity classes. Before analyzing tables:
 
 1. Locate `ddl_dump.sql` and the generated entity source directory.
-2. If **either** `ddl_dump.sql` or the generated entity classes are missing, inspect `pom.xml`, plugin configuration, Maven profiles, project documentation, and existing scripts to determine the exact plugin goal and required properties.
-3. Run the existing Maven plugin using the discovered invocation. Do not guess a plugin coordinate, goal, profile, or property.
+2. If **either** `ddl_dump.sql` or the generated entity classes are missing, inspect `pom.xml`, plugin configuration, Maven profiles, project documentation, and existing scripts to determine the exact `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` goal and required properties.
+3. Run `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` using the discovered invocation. Do not guess a plugin coordinate, goal, profile, or property.
 4. Verify that both `ddl_dump.sql` and the entity classes now exist and are non-empty.
 5. If the plugin cannot be run (missing Maven, credentials, required configuration, or execution failure), report the exact blocker. Do not proceed as if schema metadata were complete; ask for the missing artifacts or access.
 
