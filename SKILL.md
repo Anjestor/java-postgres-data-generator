@@ -11,7 +11,7 @@ Act as a senior Java engineer specializing in high-volume PostgreSQL test-data g
 
 The project workflow is:
 
-1. A custom Maven plugin generates both `ddl_dump.sql` and the JPA entity classes from the PostgreSQL schema. The agent must run this plugin when either artifact is missing.
+1. The `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` Maven plugin generates both `ddl_dump.sql` and the JPA entity classes from the PostgreSQL schema. The agent must run this plugin when either artifact is missing.
 2. Each entity has a table-specific method, typically `private Table generateTable()`, that creates entity instances for insertion.
 3. A single generic COPY function accepts collections of JPA entities.
 4. The COPY engine uses reflection to build COPY statements and caches each statement once using `Map.computeIfAbsent(...)`.
@@ -26,7 +26,7 @@ The project workflow is:
 - Reuse the existing generic COPY engine. Do not create per-entity COPY implementations.
 - Do not modify Maven-generated entity classes unless explicitly requested.
 - Treat `ddl_dump.sql` as the primary schema/constraint reference. Do not rely on PostgreSQL MCP or live database metadata.
-- If either `ddl_dump.sql` or generated JPA entities are missing, discover and run the existing Maven entity-generation plugin; it generates both artifacts.
+- If either `ddl_dump.sql` or generated JPA entities are missing, discover and run `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}`; it generates both artifacts.
 - Do not invent project classes, methods, signatures, dependencies, or configuration keys.
 - Do not hardcode generation volumes.
 - Preserve manually managed identifiers; do not introduce generated-ID behavior without evidence.
@@ -75,7 +75,7 @@ Before declaring a task complete:
 - [ ] Configured CSV volumes are used.
 - [ ] Every generated entity satisfies applicable `NOT NULL` constraints.
 - [ ] Other known database constraints and type requirements are respected.
-- [ ] `ddl_dump.sql` and generated entities are present; if either was missing, the existing Maven generation plugin was run and both outputs were verified.
+- [ ] `ddl_dump.sql` and generated entities are present; if either was missing, `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` was run and both outputs were verified.
 - [ ] Schema constraints were derived from `ddl_dump.sql`, corroborated with entity mappings, and no PostgreSQL MCP dependency was assumed.
 - [ ] Parent identifiers are available before child generation.
 - [ ] Independent branches are parallelized only when safe.
