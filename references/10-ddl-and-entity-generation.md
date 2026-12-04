@@ -13,17 +13,17 @@ Establish reliable schema and Java mapping inputs before generating table method
 
 ## Required bootstrap rule
 
-The project's custom Maven plugin generates **both** `ddl_dump.sql` and JPA entity classes. Before table or scenario work:
+`{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` generates **both** `ddl_dump.sql` and JPA entity classes. Before table or scenario work:
 
 1. Check whether `ddl_dump.sql` exists and is non-empty.
 2. Check whether the expected generated JPA entity sources exist and are non-empty.
-3. If either check fails, run the existing entity-generation Maven plugin because one execution generates both artifacts.
-4. First inspect the repository's `pom.xml` files, parent/module structure, plugin declarations and configuration, Maven profiles, project scripts, and documentation. Determine the exact Maven invocation, including goal, profile, properties, and working directory, from this evidence.
-5. Execute only the discovered invocation. Never invent plugin coordinates, goals, profiles, or required properties.
+3. If either check fails, run `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` because one execution generates both artifacts.
+4. First inspect the repository's `pom.xml` files, parent/module structure, plugin declarations and configuration, Maven profiles, project scripts, and documentation. Determine the exact invocation of `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}`, including goal, profile, properties, and working directory, from this evidence.
+5. Execute only the discovered invocation. Never invent coordinates, goals, profiles, or required properties for `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}`.
 6. Verify after execution that both outputs exist, are non-empty, and are located in the expected project paths.
 7. Then inspect the DDL dump and generated entities before generating table methods or scenarios.
 
-If the plugin cannot be located or run, report the exact missing configuration, command attempted, or execution error. Ask the user to provide the missing artifacts or enable the required execution environment. Never silently proceed using incomplete schema information.
+If `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` cannot be located or run, report the exact missing configuration, command attempted, or execution error. Ask the user to provide the missing artifacts or enable the required execution environment. Never silently proceed using incomplete schema information.
 
 ## DDL inspection
 
