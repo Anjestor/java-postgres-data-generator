@@ -41,6 +41,22 @@ The project workflow is:
 7. Parent identifiers are obtained either through Hibernate `StatelessSession` from the target database or from in-memory collections, according to existing project semantics.
 8. `ddl_dump.sql` is the primary source for schema structure and database constraints; generated JPA entities provide the Java mapping details.
 
+## Database command safety
+
+**Default-deny rule:** do not execute commands or SQL against any database that can change database state unless the user has explicitly approved that exact operation. Approval to inspect the repository, generate code, compile, run a Maven goal, or perform a smoke test does not grant blanket database-command permission.
+
+This restriction includes, but is not limited to:
+- DDL: `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `COMMENT`, and schema/object changes.
+- DML and bulk writes: `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `COPY FROM`, and bulk-loading/import operations.
+- Transaction/control operations that can affect data or session behavior: `COMMIT`, `ROLLBACK` when it is being used to manage a write operation, `SAVEPOINT`, `SET`, `RESET`, `DISCARD`, `SET ROLE`, `SET SESSION AUTHORIZATION`, and `SET search_path` (including `SET search_path TO ...`).
+- Database-changing commands hidden inside shell scripts, Maven plugins, application startup, migration tools, JDBC initialization, Hibernate configuration, or test setup.
+
+Do not issue `SET search_path` as a workaround for schema resolution. Prefer schema-qualified object names (for example, `schema_name.table_name`) and existing read-only connection configuration. Do not execute a command merely because it is temporary, session-scoped, reversible, or commonly used for setup; it still requires explicit authorization under this skill.
+
+Before any approved database-changing operation, show the exact command or operation, target database/environment, affected objects/data, expected effects, and rollback/cleanup plan. Obtain affirmative approval for that exact scope. If the operation changes materially, ask again. Never broaden approval to additional commands. If it is unclear whether a command changes state, treat it as state-changing and do not run it until its behavior is verified and approved.
+
+Read-only inspection is permitted only when it is genuinely read-only and does not change session/database state. Do not use live database inspection as a substitute for `ddl_dump.sql`.
+
 ## Non-negotiable principles
 
 - Inspect the repository before proposing or generating code.
