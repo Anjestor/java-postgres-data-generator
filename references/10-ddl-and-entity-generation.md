@@ -25,6 +25,12 @@ Establish reliable schema and Java mapping inputs before generating table method
 
 If `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` cannot be located or run, report the exact missing configuration, command attempted, or execution error. Ask the user to provide the missing artifacts or enable the required execution environment. Never silently proceed using incomplete schema information.
 
+## Database command restrictions
+
+The schema-generation workflow must not modify the database. Do not execute DDL, DML, `COPY FROM`, migrations, imports, or other state-changing commands. Do not execute session-changing SQL such as `SET`, `RESET`, `DISCARD`, `SET ROLE`, or `SET search_path` (including `SET search_path TO ...`). A session-level setting is still prohibited; do not dismiss it as harmless because it does not persist after disconnect.
+
+The Maven schema-generation plugin may be run only after its configured invocation and database behavior have been inspected and it is established that it performs read-only schema metadata retrieval without state-changing or session-changing SQL. If that cannot be verified, stop and request user direction. Prefer schema-qualified object names and existing read-only configuration; do not alter database/session state to make discovery work.
+
 ## DDL inspection
 
 Parse `ddl_dump.sql` for the relevant schemas/tables and inspect at least:
