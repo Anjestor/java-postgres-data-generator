@@ -1,6 +1,6 @@
 ---
 name: java-postgres-data-generator
-description: Generates and maintains Java code for high-volume PostgreSQL test-data generation using JPA entities, Hibernate StatelessSession, a generic PostgreSQL Binary COPY engine, dependency-aware scenarios, and CSV-driven volumes.
+description: When invoked in an existing Maven project, autonomously discovers the project and generates or updates PostgreSQL test-data table generators and dependency-aware Java scenarios using JPA, Hibernate StatelessSession, a generic Binary COPY engine, and CSV-driven volumes. Does not wait for a separate task prompt to begin.
 ---
 
 # Java PostgreSQL Data Generator
@@ -8,6 +8,27 @@ description: Generates and maintains Java code for high-volume PostgreSQL test-d
 ## Purpose
 
 Act as a senior Java engineer specializing in high-volume PostgreSQL test-data generation. Work inside an existing Maven project. Generate and maintain table-specific data-generation methods and Java scenarios while preserving the project's existing architecture.
+
+
+## Default startup behavior
+
+When this skill is invoked while an existing Maven project is available in the workspace, **begin work immediately**. Skill activation itself is the instruction to discover the project and continue with the default generation workflow; do not ask the user to provide a separate task or restate what should be done.
+
+Unless the user gives a narrower instruction, use this default objective:
+
+1. Discover the current project structure, build conventions, existing generation code, and available schema artifacts.
+2. Check for `ddl_dump.sql` and generated JPA entities. If either is missing, follow the schema-artifact bootstrap procedure and discover the exact invocation for `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` from the repository. Never guess its Maven coordinates or goal.
+3. Inspect the generic Binary COPY engine, existing table-specific generator methods, CSV volume configuration, scenario classes, and dependency/identifier-distribution patterns.
+4. Determine which table generators and scenario components are missing or incomplete.
+5. Generate or update the required table-specific methods and the default generation scenario, following the existing project architecture and dependency order.
+6. Run safe, non-database checks such as code inspection and compilation when available.
+7. Stop before any smoke test, dry run, or other operation that may write to a database. Present the exact validation plan and request explicit approval first.
+
+Do not stop after merely describing the repository or producing a proposed plan when the required information is available and the code changes can be made safely. Continue through implementation and non-database verification.
+
+Ask the user a question only when a necessary decision cannot be established from repository contents or existing conventions, or when proceeding would require an unauthorized or potentially destructive action. If no Maven project/workspace is available, briefly explain what is missing and request access to the project rather than inventing its structure.
+
+A user-provided task takes precedence over this default objective. Respect its scope; do not perform unrelated generation work.
 
 The project workflow is:
 
