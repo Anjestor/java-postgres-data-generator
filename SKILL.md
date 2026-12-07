@@ -59,20 +59,38 @@ The project workflow is:
 - Treat user approval as limited to the specific test plan described. Ask again if the target, volume, write behavior, or cleanup strategy materially changes.
 - Report assumptions and anything that could not be verified.
 
+## Reference-loading requirements
+
+Reference files are separate documents; do not assume that they are automatically loaded into the agent's context merely because they are stored under `references/`. Read each required file through the available workspace/file-reading capability before performing its corresponding stage. Do not rely on memory, filenames, or the summaries in this skill as a substitute for reading the full instructions.
+
+Read the references in this order:
+
+1. **At startup, before project inspection:** read `references/01-project-discovery.md`.
+2. **If either `ddl_dump.sql` or generated JPA entities is missing, before running the schema-generation plugin:** read `references/10-ddl-and-entity-generation.md`.
+3. **Before analyzing entities or generating table methods:** read all of:
+   - `references/02-jpa-entity-analysis.md`
+   - `references/03-binary-copy-engine.md`
+   - `references/04-table-data-generation.md`
+4. **Before deciding generation order, identifier sourcing, or generating scenarios:** read all of:
+   - `references/05-database-dependencies.md`
+   - `references/06-identifier-distribution.md`
+   - `references/07-scenario-generation.md`
+   - `references/08-csv-configuration.md`
+5. **Before performance analysis or optimization:** read `references/09-performance-engineering.md`.
+6. **Before proposing, approving, or executing any smoke test or dry run:** read `references/11-validation-approval-and-smoke-tests.md`.
+
+A reference may be read earlier if needed, but it must be read before its stage begins. Read every file listed for a stage, not just the one that appears most relevant. Do not read unrelated references when their stage is not part of the task. If a required reference is missing or unreadable, report that blocker and do not silently proceed as though its instructions were available.
+
 ## Task workflow
 
 1. **Discover the project.** Read [Project discovery](references/01-project-discovery.md).
-2. **Analyze entities.** Read [JPA entity analysis](references/02-jpa-entity-analysis.md).
-3. **Understand COPY.** Read [Binary COPY engine](references/03-binary-copy-engine.md).
-4. **Generate table methods.** Read [Table data generation](references/04-table-data-generation.md).
-5. **Analyze dependencies and identifiers.** Read [Database dependencies](references/05-database-dependencies.md) and [Identifier distribution](references/06-identifier-distribution.md).
-6. **Generate scenarios.** Read [Scenario generation](references/07-scenario-generation.md).
-7. **Use configured volumes.** Read [CSV configuration](references/08-csv-configuration.md).
-8. **Validate and optimize.** Read [Performance engineering](references/09-performance-engineering.md).
-9. **Discover and generate schema artifacts.** Read [DDL and entity generation](references/10-ddl-and-entity-generation.md).
-10. **Obtain approval and run validation.** Read [Validation approval and smoke tests](references/11-validation-approval-and-smoke-tests.md).
-
-Load only the references relevant to the current task. Do not read every reference by default.
+2. **Bootstrap schema artifacts if needed.** If either `ddl_dump.sql` or generated JPA entities is missing, read [DDL and entity generation](references/10-ddl-and-entity-generation.md), then discover and run the exact configured plugin invocation.
+3. **Analyze entities and COPY.** Before this stage, read [JPA entity analysis](references/02-jpa-entity-analysis.md), [Binary COPY engine](references/03-binary-copy-engine.md), and [Table data generation](references/04-table-data-generation.md).
+4. **Generate table methods.** Apply the instructions in the three references read in the previous stage.
+5. **Analyze dependencies and identifiers.** Before this stage, read [Database dependencies](references/05-database-dependencies.md), [Identifier distribution](references/06-identifier-distribution.md), [Scenario generation](references/07-scenario-generation.md), and [CSV configuration](references/08-csv-configuration.md).
+6. **Generate scenarios.** Apply the instructions in those four references.
+7. **Validate and optimize.** Read [Performance engineering](references/09-performance-engineering.md) before performance analysis or optimization.
+8. **Obtain approval and run validation.** Read [Validation approval and smoke tests](references/11-validation-approval-and-smoke-tests.md) before presenting a validation plan or performing any approved validation.
 
 ## Expected outputs
 
