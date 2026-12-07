@@ -21,6 +21,12 @@ Build an accurate understanding of the existing Maven project before changing it
 - Executors, queues, transaction boundaries, and connection-pool configuration.
 - Existing tests and build commands.
 
+## Database command safety during discovery
+
+Repository inspection and local code generation do not authorize database changes. Do not execute DDL, DML, bulk writes, migration commands, or session-changing SQL during discovery. In particular, never issue `SET search_path` (including `SET search_path TO ...`) to make schema discovery or plugin execution work. Use schema-qualified names and existing read-only configuration instead.
+
+Before running `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}`, inspect its configuration and documented behavior for database side effects. Run it only if its database interaction is limited to read-only schema metadata retrieval and it does not execute state-changing SQL or session-changing commands. If this cannot be established from repository configuration/documentation, stop and ask the user; do not assume the plugin is safe because its purpose is code generation.
+
 ## Schema artifact bootstrap
 
 `{{SCHEMA_GENERATION_MAVEN_PLUGIN}}` generates both `ddl_dump.sql` and JPA entity classes. Before analyzing tables:
