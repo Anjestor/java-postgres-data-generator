@@ -4,6 +4,12 @@
 
 Add a deliberate final validation stage after code generation and non-database checks. The agent must ask the user before executing a smoke test or dry run that may interact with or write to a database.
 
+## Global database-command restriction
+
+No database-changing or session-changing command may be executed without explicit approval for that exact operation. This includes DDL, DML, `COPY FROM`, migrations, bulk imports, `SET`, `RESET`, `DISCARD`, role changes, and `SET search_path` / `SET search_path TO ...`. A dry run is not exempt if it executes any such command.
+
+Approval for a smoke test or dry run authorizes only the exact operations described in the approval request. It does not authorize schema changes, migrations, session configuration changes, or extra setup/cleanup commands that were not disclosed. If the test requires any additional database command, stop and obtain separate explicit approval before running it. Do not use `SET search_path` to resolve schema names; use schema-qualified names or existing connection configuration.
+
 ## Stage 1: Finish safe checks first
 
 Before asking for permission:
